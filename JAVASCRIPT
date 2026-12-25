@@ -1,0 +1,88 @@
+const $ = id => document.getElementById(id);
+    let count = 0, step = 1, goal = 100;
+    let history = [0], index = 0;
+
+    function render(animate = false) {
+      $("count").textContent = count.toLocaleString();
+      $("step").textContent = step;
+      const percent = Math.max(0, Math.min(100, count / goal * 100));
+      $("progress").style.strokeDashoffset = 100 - percent;
+      $("status").textContent = count >= goal
+        ? "Goal reached!"
+        : `${Math.floor(percent)}% of goal`;
+      $("undo").disabled = index === 0;
+      $("redo").disabled = index === history.length - 1;
+
+      if (animate) {
+        $("count").getAnimations().forEach(a => a.cancel());
+        $("count").animate(
+          [{ transform: "scale(1.16)" }, { transform: "scale(1)" }],
+          { duration: 180, easing: "ease-out" }
+        );
+      }
+    }
+
+    function setCount(value) {
+      if (value === count) return;
+      count = value;
+      history = history.slice(0, index + 1);
+      history.push(count);
+      index++;
+      render(true);
+    }
+
+    function holdButton(button, direction) {
+      let timeout, interval;
+      function stop() {
+        clearTimeout(timeout);
+        clearInterval(interval);
+      }
+      button.addEventListener("pointerdown", e => {
+        if (e.button !== 0) return;
+        stop();
+        button.setPointerCapture(e.pointerId);
+        timeout = setTimeout(() => {
+          interval = setInterval(() => setCount(count + direction * step), 90);
+        }, 400);
+      });
+      ["pointerup", "pointercancel", "lostpointercapture"].forEach(event =>
+        button.addEventListener(event, stop)
+      );
+      button.addEventListener("click", () => setCount(count + direction * step));
+      window.addEventListener("blur", stop);
+    }
+
+    holdButton($("increase"), 1);
+    holdButton($("decrease"), -1);
+
+    $("stepUp").onclick = () => { step++; render(); };
+    $("stepDown").onclick = () => { step = Math.max(1, step - 1); render(); };
+    $("goal").oninput = e => {
+      goal = Math.max(1, Number(e.target.value) || 1);
+      render();
+    };
+    $("goal").onchange = e => { e.target.value = goal; };
+    $("reset").onclick = () => setCount(0);
+    $("undo").onclick = () => {
+      if (index > 0) { count = history[--index]; render(true); }
+    };
+    $("redo").onclick = () => {
+      if (index < history.length - 1) { count = history[++index]; render(true); }
+    };
+    $("theme").onclick = () => {
+      const dark = document.body.classList.toggle("dark");
+      $("theme").textContent = dark ? "☀️" : "🌙";
+    };
+
+    document.addEventListener("keydown", e => {
+      if (e.target.matches("input, textarea, [contenteditable]")) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (["ArrowUp", "ArrowDown", "+", "-", "r", "R"].includes(e.key)) {
+        e.preventDefault();
+        if (e.key === "ArrowUp" || e.key === "+") setCount(count + step);
+        else if (e.key === "ArrowDown" || e.key === "-") setCount(count - step);
+        else setCount(0);
+      }
+    });
+
+    render();
