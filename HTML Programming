@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> 
+Counter</title>
+</style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Counter</h1>
+      <button id="theme" aria-label="Toggle dark mode">🌙</button>
+    </header>
+
+    <div class="ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="track" cx="60" cy="60" r="52"/>
+        <circle class="progress" id="progress"
+          cx="60" cy="60" r="52" pathLength="100"/>
+      </svg>
+      <div class="readout">
+        <span id="count" aria-live="polite">0</span>
+        <span class="muted" id="status">0% of goal</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="decrease" aria-label="Decrease counter">−</button>
+      <button id="increase" aria-label="Increase counter">+</button>
+    </div>
+
+    <div class="setting">
+      <span>Step size</span>
+      <div class="step-controls">
+        <button id="stepDown" aria-label="Decrease step">−</button>
+        <strong id="step">1</strong>
+        <button id="stepUp" aria-label="Increase step">+</button>
+      </div>
+    </div>
+
+    <div class="setting">
+      <label for="goal">Target goal</label>
+      <input id="goal" type="number" min="1" value="100">
+    </div>
+
+    <div class="tools">
+      <button id="undo">↶ Undo</button>
+      <button id="reset">Reset</button>
+      <button id="redo">↷ Redo</button>
+    </div>
+
+    <p class="muted hint">
+      ↑ / ↓ to count · R to reset<br>
+      Hold + or − to count continuously
+    </p>
+  </main>
